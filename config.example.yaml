@@ -11,8 +11,10 @@ DISCORD_TOKEN: "YOUR_DISCORD_TOKEN_HERE"
 # URL for exporting TMB data (JSON format)
 EXPORT_DATA_URL: "https://thatsmybis.com/26483/best-friends/export/characters-with-items/html"
 
-# URL for exporting TMB items (CSV format, optional)
-# EXPORT_ITEMS_URL: "https://thatsmybis.com/19497/best-friends/export/item-notes/html"
+# URL for exporting TMB item notes (CSV format)
+# Published to the site as assets/tmb-item-notes.csv; carries the EPGP price
+# overrides (officer_note column). Comment out to skip the export.
+EXPORT_ITEMS_URL: "https://thatsmybis.com/26483/best-friends/export/item-notes/html"
 
 # Discord webhook URL for post-import notifications.
 # Provided to the container via the DISCORD_WEBHOOK_URL environment variable
