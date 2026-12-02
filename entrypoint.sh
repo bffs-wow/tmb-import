@@ -102,6 +102,16 @@ fi
 log "📂 Copying data to assets..."
 cp ../temp/tmb-data.json assets/tmb-data.json
 
+# Item notes CSV (price overrides) is optional: only copy when the export ran.
+# Published under its own name - assets/tmb-items.csv is a hand-curated item
+# catalog with a different schema and must not be overwritten.
+if [ -f ../temp/tmb-items.csv ]; then
+  cp ../temp/tmb-items.csv assets/tmb-item-notes.csv
+  log "📂 Copied item notes to assets/tmb-item-notes.csv"
+else
+  log "ℹ️ No item notes downloaded (EXPORT_ITEMS_URL unset?) - skipping"
+fi
+
 # Commit & push
 log "🚀 Committing and pushing to GitHub..."
 git add .
