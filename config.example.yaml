@@ -9,7 +9,7 @@ GIT_USER_NAME: "Someone"
 DISCORD_TOKEN: "YOUR_DISCORD_TOKEN_HERE"
 
 # URL for exporting TMB data (JSON format)
-EXPORT_DATA_URL: "https://thatsmybis.com/22344/best-friends/export/characters-with-items/html"
+EXPORT_DATA_URL: "https://thatsmybis.com/26483/best-friends/export/characters-with-items/html"
 
 # URL for exporting TMB items (CSV format, optional)
 # EXPORT_ITEMS_URL: "https://thatsmybis.com/19497/best-friends/export/item-notes/html"

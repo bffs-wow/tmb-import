@@ -3,18 +3,21 @@
 # Deploy-agent reconciles the host crontab automatically after deploy.
 version: "1"
 
-# DISABLED for the off-season (2026-09-27): raiding finished until the next
-# release, so the import no longer needs to run. To re-enable, restore the two
-# job blocks below (uncomment) and PR. jobs: [] means the installer emits no
-# tmb-import crontab lines.
-jobs: []
+# WoW Forever season: attendance and loot are recorded after each raid night and
+# repaired between raids, so publish twice around each raid rather than
+# polling during it. See bffs-wow/loot docs/operations.md.
+jobs:
+  - name: tmb-import-post-raid
+    schedule: "30 23 * * 2,4"
+    command: "cd /home/sean/homelab/tmb-import && docker compose run --rm tmb-import >> /tmp/tmb-import.log 2>&1"
+    description: "Tue/Thu after raid: publish attendance and loot receipts"
 
-#  - name: tmb-import-raid
-#    schedule: "*/15 16-23 * * 2,4"
-#    command: "cd /home/sean/homelab/tmb-import && docker compose run --rm tmb-import >> /tmp/tmb-import.log 2>&1"
-#    description: "Tue/Thu raid window: every 15min 4pm-midnight"
-#
-#  - name: tmb-import-daily
-#    schedule: "0 10-23/2 * * *"
-#    command: "cd /home/sean/homelab/tmb-import && docker compose run --rm tmb-import >> /tmp/tmb-import.log 2>&1"
-#    description: "Daily fallback: every 2h 10am-midnight (no stale data on non-raid days)"
+  - name: tmb-import-pre-raid
+    schedule: "0 15 * * 2,4"
+    command: "cd /home/sean/homelab/tmb-import && docker compose run --rm tmb-import >> /tmp/tmb-import.log 2>&1"
+    description: "Tue/Thu before raid: publish overnight repairs"
+
+  - name: tmb-import-daily
+    schedule: "0 10-23/2 * * *"
+    command: "cd /home/sean/homelab/tmb-import && docker compose run --rm tmb-import >> /tmp/tmb-import.log 2>&1"
+    description: "Daily fallback: every 2h 10am-midnight (no stale data on non-raid days)"

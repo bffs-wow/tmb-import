@@ -13,8 +13,8 @@ git checkout gh-pages
 @REM copy the downloaded data into the repo
 copy ..\temp\tmb-data.json assets\tmb-data.json
 
-@REM uncomment the below to copy the items CSV if needed
-@REM copy ..\temp\tmb-items.csv assets\tmb-items.csv
+@REM copy the item notes CSV (price overrides) if the export ran
+if exist ..\temp\tmb-items.csv copy ..\temp\tmb-items.csv assets\tmb-item-notes.csv
 
 @REM commit & push
 git add .
