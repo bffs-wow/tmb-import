@@ -77,10 +77,27 @@ const log = (msg) => {
   log("🎯 Navigating to ThatsMyBis...");
   await page.goto("https://thatsmybis.com/", { waitUntil: "networkidle2" });
 
-  const discordBtn = await page.$("img.discord-link");
-  if (discordBtn) {
-    log("🖱 Clicking Discord Login...");
-    await discordBtn.click();
+  // TMB's login markup has changed over time (was `img.discord-link`, now an
+  // anchor to /auth/discord). Prefer the href when present, and fall back to
+  // the OAuth entry point directly so a markup change cannot silently skip
+  // login and land us on the login page later.
+  const loginHref = await page.evaluate(() => {
+    const legacy = document.querySelector("img.discord-link");
+    if (legacy) return "legacy";
+    const anchor = document.querySelector('a[href*="/auth/discord"]');
+    return anchor ? anchor.getAttribute("href") : null;
+  });
+
+  if (loginHref) {
+    if (loginHref === "legacy") {
+      log("🖱 Clicking Discord Login (legacy markup)...");
+      await (await page.$("img.discord-link")).click();
+    } else {
+      log(`🖱 Following Discord Login: ${loginHref}`);
+      await page.goto(loginHref, { waitUntil: "networkidle2" });
+    }
+  } else {
+    log("ℹ️ No login link found - assuming an existing TMB session.");
   }
 
   try {
@@ -107,6 +124,13 @@ const log = (msg) => {
     const dataJson = await page.evaluate((el) => el.innerText, dataBody);
 
     try {
+      // A login page parses as HTML, not JSON. Fail loudly with the reason
+      // instead of throwing a bare "Unexpected token <".
+      if (dataJson.trim().startsWith("<")) {
+        throw new Error(
+          `export did not return JSON (got HTML - not authenticated?). Current URL: ${page.url()}`
+        );
+      }
       const jsonObj = JSON.parse(dataJson);
       await fs.promises.writeFile(
         "temp/tmb-data.json",
