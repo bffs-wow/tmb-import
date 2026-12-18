@@ -3,21 +3,21 @@
 # Deploy-agent reconciles the host crontab automatically after deploy.
 version: "1"
 
-# WoW Forever season: attendance and loot are recorded after each raid night and
-# repaired between raids, so publish twice around each raid rather than
-# polling during it. See bffs-wow/loot docs/operations.md.
+# WoW Forever season (Eastern raid times: Tue/Thu 8-11 PM ET = Wed/Fri 00:00-03:00 UTC).
+# Host cron runs in UTC. Frequent polling during raid window + through midnight ET (04:00 UTC)
+# to capture attendance/loot ASAP after each raid night.
 jobs:
-  - name: tmb-import-post-raid
-    schedule: "30 23 * * 2,4"
+  - name: tmb-import-raid-window
+    schedule: "*/15 0-4 * * 3,5"
     command: "cd /home/sean/homelab/tmb-import && docker compose run --rm tmb-import >> /tmp/tmb-import.log 2>&1"
-    description: "Tue/Thu after raid: publish attendance and loot receipts"
+    description: "Raid window Wed/Fri 00:00-04:00 UTC (Tue/Thu 8pm-midnight ET): every 15min"
 
   - name: tmb-import-pre-raid
-    schedule: "0 15 * * 2,4"
+    schedule: "0 14 * * 2,4"
     command: "cd /home/sean/homelab/tmb-import && docker compose run --rm tmb-import >> /tmp/tmb-import.log 2>&1"
-    description: "Tue/Thu before raid: publish overnight repairs"
+    description: "Tue/Thu 10am ET (14:00 UTC): publish overnight repairs before raid"
 
   - name: tmb-import-daily
     schedule: "0 10-23/2 * * *"
     command: "cd /home/sean/homelab/tmb-import && docker compose run --rm tmb-import >> /tmp/tmb-import.log 2>&1"
-    description: "Daily fallback: every 2h 10am-midnight (no stale data on non-raid days)"
+    description: "Daily fallback: every 2h 10am-11pm UTC (no stale data on non-raid days)"
